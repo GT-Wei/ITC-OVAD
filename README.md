@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="https://doi.org/10.1109/TGRS.2026.3736036"><img alt="Paper IEEE TGRS" src="https://img.shields.io/badge/IEEE%20TGRS-10.1109%2FTGRS.2026.3736036-00629B.svg"></a>
   <a href="https://huggingface.co/Guoting/ITC-OVAD"><img alt="HF Weights" src="https://img.shields.io/badge/Weights-ITC--OVAD-yellow?logo=huggingface&logoColor=white"></a>
   <a href="https://huggingface.co/datasets/Guoting/ITC-OVAD-eval"><img alt="HF Dataset" src="https://img.shields.io/badge/Dataset-ITC--OVAD--eval-yellow?logo=huggingface&logoColor=white"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-Apache%202.0-blue.svg"></a>
@@ -138,15 +139,6 @@ python eval.py -c configs/itc-ovad/eval_lae1m.yml -r weights/itc_ovad_lae1m.pth
 <a id="training"></a>
 
 ## 🏋️ Training
-
-The released checkpoints come from two training runs:
-
-| Run | Config | GPUs × batch | Epochs | Released checkpoint(s) |
-|---|---|---|---|---|
-| Zero-shot (DIOR + DOTA-v1.5 + xView base classes, jointly) | `configs/itc-ovad/train_zsd.yml` | 4 × 2 | 61 | `itc_ovad_dior_dota.pth` = epoch 35, `itc_ovad_xview.pth` = epoch 50 |
-| Open-vocabulary (LAE-1M) | `configs/itc-ovad/train_lae1m.yml` | 8 × 4 | 80 | `itc_ovad_lae1m.pth` = epoch 79 |
-
-Both runs use AdamW (lr 1e-4, CLIP image encoder 1e-5, weight decay 1e-4), 500-iteration linear warmup, constant lr afterwards, gradient clipping 0.1, EMA (decay 0.9999) and seed 2024. The released files are the **EMA** weights of the listed epoch.
 
 ### 1. Initialization weights
 
@@ -300,6 +292,24 @@ ITC-OVAD is trained and evaluated on the datasets below. The processed DIOR / DO
 > imagery — please follow each dataset's original license (xView is **CC BY-NC-SA
 > 4.0, non-commercial**; DOTA is **academic-use only**). See [DATASETS.md](DATASETS.md)
 > for full attribution and terms.
+
+---
+
+## 📖 Citation
+
+If you find ITC-OVAD helpful for your research, please consider citing our paper:
+
+```bibtex
+@article{wei2026itcovad,
+  author  = {Wei, Guoting and Yuan, Xia and Liu, Yu and Shang, Zhenhao and Xue, Xizhe and Wang, Peng and Yao, Kelu and Zhao, Chunxia and Zhang, Haokui and Xiao, Rong},
+  journal = {IEEE Transactions on Geoscience and Remote Sensing},
+  title   = {{ITC-OVAD}: An Image--Text Collaborative Strategy for Open-Vocabulary Aerial Detection},
+  year    = {2026},
+  volume  = {64},
+  pages   = {5645314},
+  doi     = {10.1109/TGRS.2026.3736036}
+}
+```
 
 ---
 

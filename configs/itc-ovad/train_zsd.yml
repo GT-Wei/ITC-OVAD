@@ -1,11 +1,5 @@
 # ITC-OVAD — zero-shot aerial detection training (DIOR + DOTA-v1.5 + xView, Protocol 2).
 #
-# This is the setting of the released checkpoints:
-#   weights/itc_ovad_dior_dota.pth  = EMA weights of epoch 35 (checkpoint0035.pth)
-#   weights/itc_ovad_xview.pth      = EMA weights of epoch 50 (checkpoint0050.pth)
-#
-# 4 GPUs x batch 2, 61 epochs, seed 2024, initialized from RT-DETR-R50vd (Objects365)
-# + OpenAI CLIP-RN50:
 #   torchrun --nproc_per_node=4 train.py -c configs/itc-ovad/train_zsd.yml \
 #       -t weights/rtdetr_r50vd_1x_objects365_from_paddle.pth -l
 __include__: [
