@@ -1,5 +1,4 @@
 # Optimization schedule shared by the ITC-OVAD training configs.
-# (identical to the setting used for the released checkpoints)
 
 use_ema: True
 ema:

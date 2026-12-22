@@ -1,8 +1,5 @@
 # ITC-OVAD — open-vocabulary aerial detection training on LAE-1M.
 #
-# Setting of the released checkpoint weights/itc_ovad_lae1m.pth (EMA weights).
-# 80 epochs, batch 4 per GPU, seed 2024, initialized from RT-DETR-R50vd (Objects365)
-# + OpenAI CLIP-RN50:
 #   torchrun --nproc_per_node=8 train.py -c configs/itc-ovad/train_lae1m.yml \
 #       -t weights/rtdetr_r50vd_1x_objects365_from_paddle.pth -l
 __include__: [

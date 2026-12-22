@@ -188,17 +188,11 @@ torchrun --nproc_per_node=8 train.py -c configs/itc-ovad/train_lae1m.yml \
 
 ### 4. Evaluate a trained checkpoint
 
-`eval.py` / `demo.py` accept training checkpoints directly and use their EMA weights (the same weights as the released files):
+`eval.py` and `demo.py` accept training checkpoints directly:
 
 ```bash
-python eval.py -c configs/itc-ovad/eval.yml       -r output/itc_ovad_zsd/checkpoint0035.pth
-python eval.py -c configs/itc-ovad/eval_lae1m.yml -r output/itc_ovad_lae1m/checkpoint0079.pth
-```
-
-Released-weight files only keep the EMA model; to export one from a training checkpoint:
-
-```bash
-python -c "import torch; c=torch.load('output/itc_ovad_zsd/checkpoint0035.pth', map_location='cpu'); torch.save({'model': c['ema']['module']}, 'weights/my_itc_ovad.pth')"
+python eval.py -c configs/itc-ovad/eval.yml       -r output/itc_ovad_zsd/checkpoint.pth
+python eval.py -c configs/itc-ovad/eval_lae1m.yml -r output/itc_ovad_lae1m/checkpoint.pth
 ```
 
 
