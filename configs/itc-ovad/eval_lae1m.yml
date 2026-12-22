@@ -38,8 +38,8 @@ val_dataloader:
             - {type: LoadText}
       DOTAv2:
         type: LAE_1M_Detection
-        img_folder: datasets/LAE-1M/DOTAv2/images
-        ann_file:   datasets/LAE-1M/DOTAv2/DOTAv2_val_remap.json
+        img_folder: datasets/LAE-1M/LAE-FOD/DOTAv2/images
+        ann_file:   datasets/LAE-1M/LAE-FOD/DOTAv2/DOTAv2_val_remap.json
         transforms:
           type: Compose
           ops:
@@ -49,8 +49,8 @@ val_dataloader:
             - {type: LoadText}
       DIOR:
         type: LAE_1M_Detection
-        img_folder: datasets/LAE-1M/DIOR/images
-        ann_file:   datasets/LAE-1M/DIOR/DIOR_val_remap.json
+        img_folder: datasets/LAE-1M/LAE-FOD/DIOR/images
+        ann_file:   datasets/LAE-1M/LAE-FOD/DIOR/DIOR_val_remap.json
         transforms:
           type: Compose
           ops:

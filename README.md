@@ -39,7 +39,7 @@
 - ✅ Inference code & demo
 - ✅ Evaluation code (reproduce the metrics)
 - ✅ Pretrained model weights
-- 🔲 Training code (to be released after paper acceptance)
+- ✅ Training code
 
 
 ---
@@ -47,7 +47,7 @@
 ## 🚀 Quick Start
 
 ```bash
-# 1. install (Python 3.10, CUDA recommended)
+# 1. install (Python 3.10, torch 2.0.x + torchvision 0.15.x, CUDA recommended)
 pip install -r requirements.txt
 
 # 2. run open-vocabulary detection on an image
@@ -77,13 +77,14 @@ hf download Guoting/ITC-OVAD --local-dir weights
 | `itc_ovad_xview.pth` | Zero-shot | xView | 13.2 (AP₅₀) |
 | `itc_ovad_lae1m.pth` | Open-vocabulary | DIOR / DOTA-v2.0 / LAE-80C | DIOR 88.2 AP₅₀ · DOTA-v2.0 54.4 mAP · LAE-80C 22.6 mAP |
 
-> **Note.** The weights released here were **independently re-trained on a public machine** and achieve performance comparable to that reported in the paper. The original checkpoints used in the paper were trained on an internal corporate network and are not readily available.
+> **Note.** The weights released here were **independently re-trained on a public machine** and achieve performance comparable to that reported in the paper. The original checkpoints used in the paper were trained on an internal corporate network and are not readily available. All three checkpoints can be re-trained with the code in this repository — see [Training](#training).
 
 ### Reproduce the Metrics
 
-The validation sets (processed/cropped derivatives, see [DATASETS.md](DATASETS.md)) are hosted at [**Guoting/ITC-OVAD-eval**](https://huggingface.co/datasets/Guoting/ITC-OVAD-eval). Download them into `datasets/`:
+The validation sets (processed/cropped derivatives, see [DATASETS.md](DATASETS.md)) are hosted at [**Guoting/ITC-OVAD-eval**](https://huggingface.co/datasets/Guoting/ITC-OVAD-eval). Accept the one-click non-commercial academic use agreement on the dataset page, sign in, and download them into `datasets/`:
 
 ```bash
+hf auth login
 hf download Guoting/ITC-OVAD-eval --repo-type dataset --local-dir datasets
 ```
 
@@ -110,19 +111,102 @@ python eval.py -c configs/itc-ovad/eval.yml -r weights/itc_ovad_xview.pth
 
 #### Open-Vocabulary (LAE-1M) evaluation
 
-The LAE-1M / LAE-80C benchmark is **not redistributed here** — download it (DIOR, DOTA-v2.0 and the 80-class LAE-80C splits) from the official [LAE-DINO release](https://github.com/jaychempan/LAE-DINO) ([🤗 HF](https://huggingface.co/jaychempan/LAE-DINO)) and arrange it as:
+The LAE-1M / LAE-80C benchmark is **not redistributed here** — download it from the official [LAE-DINO release](https://github.com/jaychempan/LAE-DINO) ([🤗 HF](https://huggingface.co/jaychempan/LAE-DINO)), keep its original layout under `datasets/LAE-1M/`, and convert the COCO category ids to the 0-indexed `*_remap.json` files used by ITC-OVAD:
+
+```bash
+python scripts/remap_lae1m_category_id.py --lae-root datasets/LAE-1M
+```
 
 ```
 datasets/LAE-1M/
-├── LAE-80C/ {images, LAE-80C-benchmark-remap.json}
-├── DOTAv2/  {images, DOTAv2_val_remap.json}
-└── DIOR/    {images, DIOR_val_remap.json}
+├── LAE-80C/          {images, LAE-80C-benchmark-remap.json}
+├── LAE-FOD/DOTAv2/   {images, DOTAv2_val_remap.json, ...}
+└── LAE-FOD/DIOR/     {images, DIOR_val_remap.json, ...}
 ```
 
 Then evaluate (per-category and binned mAP / AP₅₀ / Recall₅₀ are printed for LAE-80C, DOTA-v2.0 and DIOR):
 
 ```bash
 python eval.py -c configs/itc-ovad/eval_lae1m.yml -r weights/itc_ovad_lae1m.pth
+```
+
+> `demo.py` uses the zero-shot model config by default; for the LAE-1M checkpoint pass `-c configs/itc-ovad/eval_lae1m.yml`.
+
+
+---
+
+<a id="training"></a>
+
+## 🏋️ Training
+
+The released checkpoints come from two training runs:
+
+| Run | Config | GPUs × batch | Epochs | Released checkpoint(s) |
+|---|---|---|---|---|
+| Zero-shot (DIOR + DOTA-v1.5 + xView base classes, jointly) | `configs/itc-ovad/train_zsd.yml` | 4 × 2 | 61 | `itc_ovad_dior_dota.pth` = epoch 35, `itc_ovad_xview.pth` = epoch 50 |
+| Open-vocabulary (LAE-1M) | `configs/itc-ovad/train_lae1m.yml` | 8 × 4 | 80 | `itc_ovad_lae1m.pth` = epoch 79 |
+
+Both runs use AdamW (lr 1e-4, CLIP image encoder 1e-5, weight decay 1e-4), 500-iteration linear warmup, constant lr afterwards, gradient clipping 0.1, EMA (decay 0.9999) and seed 2024. The released files are the **EMA** weights of the listed epoch.
+
+### 1. Initialization weights
+
+The hybrid encoder and decoder are initialized from RT-DETR-R50vd (Objects365); the image and text encoders from OpenAI CLIP-RN50 (downloaded automatically by `open_clip` when `-l` is passed).
+
+```bash
+wget -P weights https://github.com/lyuwenyu/storage/releases/download/v0.1/rtdetr_r50vd_1x_objects365_from_paddle.pth
+```
+
+### 2. Data
+
+**Zero-shot.** The processed (tiled, novel-class-filtered) training images and the COCO-format training annotations (`annotations/*_Train*.json`) are in the same Hugging Face dataset as the validation data ([**Guoting/ITC-OVAD-eval**](https://huggingface.co/datasets/Guoting/ITC-OVAD-eval)). After accepting the academic-use agreement on the dataset page:
+
+```bash
+hf auth login
+hf download Guoting/ITC-OVAD-eval --repo-type dataset --local-dir datasets
+```
+
+```
+datasets/
+├── DIOR/{train,val}/images
+├── DOTA/{train/{images,images_part2}, val/images}   # sharded for HF's 10k-file/dir limit; loaded automatically
+├── xView/{train,val}/images
+└── annotations/   # DIOR_Train.json, DOTA_Train_v1.5.json, xView_Train.json, *_GZSD / *_ZSD .json
+```
+
+The class vocabularies (base classes for training, base + novel for evaluation) are in `class_text_dict/eval_detail_v1.5/`.
+
+**Open-vocabulary.** Download LAE-1M (LAE-FOD + LAE-COD) and LAE-80C from the [LAE-DINO release](https://github.com/jaychempan/LAE-DINO) into `datasets/LAE-1M/` (original layout) and run `python scripts/remap_lae1m_category_id.py --lae-root datasets/LAE-1M` (see above). The training subsets and annotation files are listed in `configs/itc-ovad/dataset/lae1m.yml`.
+
+### 3. Train
+
+```bash
+# zero-shot: DIOR / DOTA / xView (4 GPUs)
+torchrun --nproc_per_node=4 train.py -c configs/itc-ovad/train_zsd.yml \
+    -t weights/rtdetr_r50vd_1x_objects365_from_paddle.pth -l
+
+# open-vocabulary: LAE-1M (8 GPUs)
+torchrun --nproc_per_node=8 train.py -c configs/itc-ovad/train_lae1m.yml \
+    -t weights/rtdetr_r50vd_1x_objects365_from_paddle.pth -l
+```
+
+- `-t` loads the RT-DETR weights (missing / shape-mismatched keys are skipped), `-l` replaces the backbone with CLIP-RN50 weights.
+- Checkpoints are written to `output_dir` every epoch (`checkpoint.pth` + `checkpointXXXX.pth`); the validation sets in the config are evaluated every `eval_epoch_interval` (default 5) epochs. Override the output directory with `-o`.
+- Resume an interrupted run with `-r output/.../checkpoint.pth` (instead of `-t`).
+- The per-GPU batch size is set in `configs/itc-ovad/dataset/*.yml`; keep the total batch (8 for zero-shot, 32 for LAE-1M) when using a different number of GPUs.
+
+### 4. Evaluate a trained checkpoint
+
+`eval.py` / `demo.py` accept training checkpoints directly and use their EMA weights (the same weights as the released files):
+
+```bash
+python eval.py -c configs/itc-ovad/eval.yml       -r output/itc_ovad_zsd/checkpoint0035.pth
+python eval.py -c configs/itc-ovad/eval_lae1m.yml -r output/itc_ovad_lae1m/checkpoint0079.pth
+```
+
+Released-weight files only keep the EMA model; to export one from a training checkpoint:
+
+```bash
+python -c "import torch; c=torch.load('output/itc_ovad_zsd/checkpoint0035.pth', map_location='cpu'); torch.save({'model': c['ema']['module']}, 'weights/my_itc_ovad.pth')"
 ```
 
 
@@ -197,7 +281,7 @@ Zero-shot detection of **novel** categories (basketball court, ground-track fiel
 
 ## 📦 Datasets
 
-ITC-OVAD is trained and evaluated on the datasets below. **Only the validation sets required to reproduce the reported metrics are released here** (see [Reproduce the Metrics](#reproduce-the-metrics) above); the training data and training code will be released after paper acceptance.
+ITC-OVAD is trained and evaluated on the datasets below. The processed DIOR / DOTA / xView data for the zero-shot setting are released on Hugging Face (see [Reproduce the Metrics](#reproduce-the-metrics) and [Training](#training)); LAE-1M / LAE-80C are available from the [LAE-DINO release](https://github.com/jaychempan/LAE-DINO).
 
 ### 1. Open-Vocabulary Aerial Detection
 - **Training**: LAE-1M
@@ -210,7 +294,7 @@ ITC-OVAD is trained and evaluated on the datasets below. **Only the validation s
 ### 3. Closed-Set Aerial Detection
 - VisDrone, UAVDT
 
-> **Data sources & licensing.** The validation images provided for reproducing the
+> **Data sources & licensing.** The images provided for training and reproducing the
 > metrics are **processed (cropped/tiled) derivatives** of DIOR, DOTA and xView,
 > released here for research reproducibility only. They are not the original
 > imagery — please follow each dataset's original license (xView is **CC BY-NC-SA

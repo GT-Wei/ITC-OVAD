@@ -1,14 +1,22 @@
 # Datasets — Sources, Licensing & Attribution
 
-> **Important.** The evaluation images shipped with this release are **processed
-> derivatives** (resized / cropped / tiled to fixed-size patches) of the original
-> public benchmarks, prepared **solely to reproduce the evaluation in this repo**.
-> They are **not** the original imagery, and we claim **no ownership** over the
-> underlying images. All rights to the source imagery and annotations remain with
-> the original dataset providers. By using these files you agree to comply with
-> the **original license of each dataset** (summarised below). For any use beyond
-> reproducing our reported numbers, please obtain the data from the official
-> sources and follow their terms.
+> **Important.** The training and evaluation images shipped with this release are
+> **processed derivatives** of the original public benchmarks (DIOR, DOTA-v1.5, and
+> xView), prepared **solely for non-commercial academic research and reproducing the
+> training and evaluation in [ITC-OVAD](https://github.com/GT-Wei/ITC-OVAD)**.
+> Specifically, the following modifications were made to the original datasets:
+> 1. Large-format DOTA-v1.5 and xView images were tiled/cropped into fixed-size patches and truncated boundary instances were filtered;
+> 2. Category names were normalized and novel-category instances were removed from the zero-shot training splits (`*/train/images`, `annotations/*_Train*.json`);
+> 3. Annotations were converted into COCO JSON format (`annotations/*.json`).
+>
+> These files are **not** the original imagery, and we claim **no ownership or copyright**
+> over the underlying images or annotations. All rights remain with the original dataset
+> creators and imagery providers. Because this archive combines subsets under different
+> upstream licenses, **the strictest applicable terms govern each subset** (xView derivatives
+> are distributed under **CC BY-NC-SA 4.0**; DOTA and DIOR derivatives are restricted to
+> **non-commercial academic research only** and subject to Google Earth terms). For any
+> use beyond academic reproduction of our reported results, please obtain the original
+> datasets directly from their official sources and comply with their terms.
 
 We thank the authors of DIOR, DOTA and xView for making these benchmarks
 available to the community.
@@ -52,7 +60,7 @@ images are collected from Google Earth, the GF-2 and JL-1 satellites (China Cent
 for Resources Satellite Data and Application) and aerial imagery from CycloMedia
 B.V.; users of the Google Earth content must additionally comply with the
 [Google Earth terms of use](https://www.google.com/permissions/geoguidelines.html).
-This release uses the DOTA-v1.5 base/novel splits for zero-shot evaluation.
+This release uses the DOTA-v1.5 base/novel splits for zero-shot training and evaluation.
 
 ```bibtex
 @inproceedings{xia2018dota,
@@ -93,7 +101,7 @@ Full license text: <https://creativecommons.org/licenses/by-nc-sa/4.0/>.
 
 ## Removal / takedown
 
-These derivative evaluation files are provided in good faith for research
+These derivative training and evaluation files are provided in good faith for research
 reproducibility only. If you are a rights holder and would like any content
 removed, please contact **Guoting Wei (weiguoting@njust.edu.cn)** and we will
 take it down promptly.

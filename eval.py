@@ -40,11 +40,12 @@ def get_logger():
 
 
 def load_weights(path):
+    """Released weights ({'model': ...}) or a training checkpoint (EMA weights preferred)."""
     ckpt = torch.load(path, map_location="cpu")
-    if "model" in ckpt:
-        return ckpt["model"]
     if "ema" in ckpt:
         return ckpt["ema"]["module"]
+    if "model" in ckpt:
+        return ckpt["model"]
     return ckpt
 
 

@@ -1,7 +1,14 @@
-# ITC-OVAD inference dependencies
-torch>=2.0
-torchvision>=0.15
+# ITC-OVAD dependencies (inference, evaluation and training)
+# NOTE: the data pipeline uses the `torchvision.datapoints` beta API, which only
+# exists in torchvision 0.15.x -> use torch 2.0.x + torchvision 0.15.x, e.g.
+#   pip install torch==2.0.1 torchvision==0.15.2
+torch>=2.0,<2.1
+torchvision>=0.15,<0.16
 open-clip-torch>=2.20
+numpy<2
 pillow
-numpy
 pyyaml
+pycocotools
+scipy
+tqdm
+packaging

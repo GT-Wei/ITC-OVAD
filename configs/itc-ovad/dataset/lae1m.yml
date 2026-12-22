@@ -1,0 +1,299 @@
+# Open-vocabulary aerial detection: training on LAE-1M (LAE-FOD + LAE-COD),
+# evaluation on LAE-80C / DOTA-v2.0 / DIOR (same as configs/itc-ovad/eval_lae1m.yml).
+#
+# LAE-1M is not redistributed: download it from the official LAE-DINO release
+# (https://github.com/jaychempan/LAE-DINO) and convert the COCO category ids to
+# 0-indexed "*_remap.json" files with scripts/remap_lae1m_category_id.py (see README).
+#
+# `denosing_index_range` is the [first, last] index of each sub-dataset's categories
+# in the global LAE-1M label space (4759 categories in total, 0..4758). It is used to give
+# every category its own denoising (CDN) label embedding — keep it as is.
+task: detection
+
+num_classes: -1
+
+train_dataloader:
+  type: DataLoader
+  dataset:
+    type: ConcatDataset
+    datasets_list:
+      DOTAv2:
+        type: LAE_1M_Detection
+        img_folder: datasets/LAE-1M/LAE-FOD/DOTAv2/images
+        ann_file:   datasets/LAE-1M/LAE-FOD/DOTAv2/processed_LAE-1M_DOTAv2_train_remap.json
+        transforms:
+          type: Compose
+          ops:
+            - {type: RandomPhotometricDistort, p: 0.5}
+            - {type: RandomZoomOut, fill: 0}
+            - {type: RandomIoUCrop, p: 0.8}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: RandomHorizontalFlip}
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: ConvertBox, out_fmt: 'cxcywh', normalize: True}
+            - {type: RandomLoadText_LAE_1M, num_neg_samples: [-1, -1], max_num_samples: 60, denosing_index_range: [0, 17], padding_to_max: True}
+
+      DIOR:
+        type: LAE_1M_Detection
+        img_folder: datasets/LAE-1M/LAE-FOD/DIOR/images
+        ann_file:   datasets/LAE-1M/LAE-FOD/DIOR/processed_LAE-1M_DIOR_train_remap.json
+        transforms:
+          type: Compose
+          ops:
+            - {type: RandomPhotometricDistort, p: 0.5}
+            - {type: RandomZoomOut, fill: 0}
+            - {type: RandomIoUCrop, p: 0.8}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: RandomHorizontalFlip}
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: ConvertBox, out_fmt: 'cxcywh', normalize: True}
+            - {type: RandomLoadText_LAE_1M, num_neg_samples: [-1, -1], max_num_samples: 60, denosing_index_range: [18, 37], padding_to_max: True}
+
+      FAIR1M:
+        type: LAE_1M_Detection
+        img_folder: datasets/LAE-1M/LAE-FOD/FAIR1M/images
+        ann_file:   datasets/LAE-1M/LAE-FOD/FAIR1M/processed_LAE-1M_FAIR1M_train_remap.json
+        transforms:
+          type: Compose
+          ops:
+            - {type: RandomPhotometricDistort, p: 0.5}
+            - {type: RandomZoomOut, fill: 0}
+            - {type: RandomIoUCrop, p: 0.8}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: RandomHorizontalFlip}
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: ConvertBox, out_fmt: 'cxcywh', normalize: True}
+            - {type: RandomLoadText_LAE_1M, num_neg_samples: [-1, -1], max_num_samples: 60, denosing_index_range: [38, 74], padding_to_max: True}
+
+      NWPU-VHR-10:
+        type: LAE_1M_Detection
+        img_folder: datasets/LAE-1M/LAE-FOD/NWPU-VHR-10/images
+        ann_file:   datasets/LAE-1M/LAE-FOD/NWPU-VHR-10/processed_LAE-1M_NWPU-VHR-10_train_remap.json
+        transforms:
+          type: Compose
+          ops:
+            - {type: RandomPhotometricDistort, p: 0.5}
+            - {type: RandomZoomOut, fill: 0}
+            - {type: RandomIoUCrop, p: 0.8}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: RandomHorizontalFlip}
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: ConvertBox, out_fmt: 'cxcywh', normalize: True}
+            - {type: RandomLoadText_LAE_1M, num_neg_samples: [-1, -1], max_num_samples: 60, denosing_index_range: [75, 84], padding_to_max: True}
+
+      HRSC2016:
+        type: LAE_1M_Detection
+        img_folder: datasets/LAE-1M/LAE-FOD/HRSC2016/images
+        ann_file:   datasets/LAE-1M/LAE-FOD/HRSC2016/processed_LAE-1M_HRSC2016_train_remap.json
+        transforms:
+          type: Compose
+          ops:
+            - {type: RandomPhotometricDistort, p: 0.5}
+            - {type: RandomZoomOut, fill: 0}
+            - {type: RandomIoUCrop, p: 0.8}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: RandomHorizontalFlip}
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: ConvertBox, out_fmt: 'cxcywh', normalize: True}
+            - {type: RandomLoadText_LAE_1M, num_neg_samples: [-1, -1], max_num_samples: 60, denosing_index_range: [85, 85], padding_to_max: True}
+
+      RSOD:
+        type: LAE_1M_Detection
+        img_folder: datasets/LAE-1M/LAE-FOD/RSOD/images
+        ann_file:   datasets/LAE-1M/LAE-FOD/RSOD/processed_LAE-1M_RSOD_train_remap.json
+        transforms:
+          type: Compose
+          ops:
+            - {type: RandomPhotometricDistort, p: 0.5}
+            - {type: RandomZoomOut, fill: 0}
+            - {type: RandomIoUCrop, p: 0.8}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: RandomHorizontalFlip}
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: ConvertBox, out_fmt: 'cxcywh', normalize: True}
+            - {type: RandomLoadText_LAE_1M, num_neg_samples: [-1, -1], max_num_samples: 60, denosing_index_range: [86, 89], padding_to_max: True}
+
+      Power-Plant:
+        type: LAE_1M_Detection
+        img_folder: datasets/LAE-1M/LAE-FOD/Power-Plant/images
+        ann_file:   datasets/LAE-1M/LAE-FOD/Power-Plant/processed_LAE-1M_Power-Plant_train_remap.json
+        transforms:
+          type: Compose
+          ops:
+            - {type: RandomPhotometricDistort, p: 0.5}
+            - {type: RandomZoomOut, fill: 0}
+            - {type: RandomIoUCrop, p: 0.8}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: RandomHorizontalFlip}
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: ConvertBox, out_fmt: 'cxcywh', normalize: True}
+            - {type: RandomLoadText_LAE_1M, num_neg_samples: [-1, -1], max_num_samples: 60, denosing_index_range: [90, 93], padding_to_max: True}
+
+      Xview:
+        type: LAE_1M_Detection
+        img_folder: datasets/LAE-1M/LAE-FOD/xview/images
+        ann_file:   datasets/LAE-1M/LAE-FOD/xview/processed_LAE-1M_Xview_train_1024_05_modified_remap.json
+        transforms:
+          type: Compose
+          ops:
+            - {type: RandomPhotometricDistort, p: 0.5}
+            - {type: RandomZoomOut, fill: 0}
+            - {type: RandomIoUCrop, p: 0.8}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: RandomHorizontalFlip}
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: ConvertBox, out_fmt: 'cxcywh', normalize: True}
+            - {type: RandomLoadText_LAE_1M, num_neg_samples: [-1, -1], max_num_samples: 60, denosing_index_range: [94, 153], padding_to_max: True}
+
+      EMS:
+        type: LAE_1M_Detection
+        img_folder: datasets/LAE-1M/LAE-COD/EMS/images
+        ann_file:   datasets/LAE-1M/LAE-COD/EMS/EMS_remap.json
+        transforms:
+          type: Compose
+          ops:
+            - {type: RandomPhotometricDistort, p: 0.5}
+            - {type: RandomZoomOut, fill: 0}
+            - {type: RandomIoUCrop, p: 0.8}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: RandomHorizontalFlip}
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: ConvertBox, out_fmt: 'cxcywh', normalize: True}
+            - {type: RandomLoadText_LAE_1M, num_neg_samples: [-1, -1], max_num_samples: 60, denosing_index_range: [154, 1674], padding_to_max: True}
+
+      NWPU-RESISC45:
+        type: LAE_1M_Detection
+        img_folder: datasets/LAE-1M/LAE-COD/NWPU-RESISC45/images
+        ann_file:   datasets/LAE-1M/LAE-COD/NWPU-RESISC45/NWPURESISC45_remap.json
+        transforms:
+          type: Compose
+          ops:
+            - {type: RandomPhotometricDistort, p: 0.5}
+            - {type: RandomZoomOut, fill: 0}
+            - {type: RandomIoUCrop, p: 0.8}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: RandomHorizontalFlip}
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: ConvertBox, out_fmt: 'cxcywh', normalize: True}
+            - {type: RandomLoadText_LAE_1M, num_neg_samples: [-1, -1], max_num_samples: 60, denosing_index_range: [1675, 3272], padding_to_max: True}
+
+      SLM:
+        type: LAE_1M_Detection
+        img_folder: datasets/LAE-1M/LAE-COD/SLM/images
+        ann_file:   datasets/LAE-1M/LAE-COD/SLM/SLM_remap.json
+        transforms:
+          type: Compose
+          ops:
+            - {type: RandomPhotometricDistort, p: 0.5}
+            - {type: RandomZoomOut, fill: 0}
+            - {type: RandomIoUCrop, p: 0.8}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: RandomHorizontalFlip}
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: ConvertBox, out_fmt: 'cxcywh', normalize: True}
+            - {type: RandomLoadText_LAE_1M, num_neg_samples: [-1, -1], max_num_samples: 60, denosing_index_range: [3273, 3378], padding_to_max: True}
+
+      AID:
+        type: LAE_1M_Detection
+        img_folder: datasets/LAE-1M/LAE-COD/AID/images
+        ann_file:   datasets/LAE-1M/LAE-COD/AID/AID_remap.json
+        transforms:
+          type: Compose
+          ops:
+            - {type: RandomPhotometricDistort, p: 0.5}
+            - {type: RandomZoomOut, fill: 0}
+            - {type: RandomIoUCrop, p: 0.8}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: RandomHorizontalFlip}
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: ConvertBox, out_fmt: 'cxcywh', normalize: True}
+            - {type: RandomLoadText_LAE_1M, num_neg_samples: [-1, -1], max_num_samples: 60, denosing_index_range: [3379, 4758], padding_to_max: True}
+
+  shuffle: True
+  batch_size: 4          # per GPU
+  num_workers: 8
+  pin_memory: True
+  drop_last: True
+  collate_fn: default_collate_fn
+
+val_dataloader:
+  type: DataLoader
+  dataset:
+    type: ConcatDataset
+    datasets_list:
+      LAE-80C:
+        type: LAE_1M_Detection
+        img_folder: datasets/LAE-1M/LAE-80C/images
+        ann_file:   datasets/LAE-1M/LAE-80C/LAE-80C-benchmark-remap.json
+        transforms:
+          type: Compose
+          ops:
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: LoadText}
+      DOTAv2:
+        type: LAE_1M_Detection
+        img_folder: datasets/LAE-1M/LAE-FOD/DOTAv2/images
+        ann_file:   datasets/LAE-1M/LAE-FOD/DOTAv2/DOTAv2_val_remap.json
+        transforms:
+          type: Compose
+          ops:
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: LoadText}
+      DIOR:
+        type: LAE_1M_Detection
+        img_folder: datasets/LAE-1M/LAE-FOD/DIOR/images
+        ann_file:   datasets/LAE-1M/LAE-FOD/DIOR/DIOR_val_remap.json
+        transforms:
+          type: Compose
+          ops:
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: LoadText}
+  shuffle: False
+  batch_size: 4
+  num_workers: 4
+  drop_last: False
+  pin_memory: True
+  novel_classNum_list: [-1, -1, -1]    # no base/novel split -> per-category + binned mAP/AP50/Recall50
+  collate_fn: default_collate_fn

@@ -1,0 +1,18 @@
+sync_bn: True
+find_unused_parameters: False
+
+use_amp: False
+
+scaler:
+  type: GradScaler
+  enabled: True
+
+use_ema: False
+ema:
+  type: ModelEMA
+  decay: 0.9999
+  warmups: 2000
+
+log_step: 100
+checkpoint_step: 1
+eval_epoch_interval: 5     # evaluate on the validation sets every N epochs (0 = never)

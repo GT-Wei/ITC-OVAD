@@ -1,7 +1,10 @@
 from collections import OrderedDict
 
 import torch
-import clip
+try:  # OpenAI `clip` package, only needed when load_openai=False
+    import clip
+except ImportError:
+    clip = None
 import open_clip
 from torch import nn
 from torch.nn import functional as F

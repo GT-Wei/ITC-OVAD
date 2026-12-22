@@ -11,7 +11,10 @@ from torch.utils.checkpoint import checkpoint
 from .text_utils import to_2tuple
 from .text_pos_embed import get_2d_sincos_pos_embed
 
-import clip
+try:  # OpenAI `clip` package, only needed when load_openai=False
+    import clip
+except ImportError:
+    clip = None
 import open_clip
 from open_clip.utils import freeze_batch_norm_2d
 from open_clip import tokenizer

@@ -1,0 +1,186 @@
+# Zero-shot aerial detection (Protocol 2: DIOR + DOTA-v1.5 + xView base classes).
+# Trained jointly on the three base-class training sets; evaluated on the six
+# GZSD / ZSD validation splits (same order as configs/itc-ovad/eval.yml).
+#
+# Expected layout (see README "Training"):
+#   datasets/{DIOR,DOTA,xView}/{train,val}/{images,labelXML}
+#   datasets/annotations/*_{Train,GZSD,ZSD}*.json
+task: detection
+
+num_classes: -1
+remap_mscoco_category: False
+
+train_dataloader:
+  type: DataLoader
+  dataset:
+    type: ConcatDataset
+    datasets_list:
+      DIOR_Train:
+        type: ITCOVAD_Detection
+        img_folder: datasets/DIOR/train/images
+        ann_file:   datasets/DIOR/train/labelXML
+        class_json_path: class_text_dict/eval_detail_v1.5/DIOR_Train.json
+        coco_ann_json_path: datasets/annotations/DIOR_Train.json
+        val_dataset_flag: False
+        transforms:
+          type: Compose
+          ops:
+            - {type: RandomPhotometricDistort, p: 0.5}
+            - {type: RandomZoomOut, fill: 0}
+            - {type: RandomIoUCrop, p: 0.8}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: RandomHorizontalFlip}
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: ConvertBox, out_fmt: 'cxcywh', normalize: True}
+            - {type: RandomLoadText, num_neg_samples: [1, 16], max_num_samples: 48, padding_to_max: True}
+
+      DOTA_Train:
+        type: ITCOVAD_Detection
+        img_folder: datasets/DOTA/train/images
+        ann_file:   datasets/DOTA/train/labelXML
+        class_json_path: class_text_dict/eval_detail_v1.5/DOTA_Train_v1.5.json
+        coco_ann_json_path: datasets/annotations/DOTA_Train_v1.5.json
+        val_dataset_flag: False
+        transforms:
+          type: Compose
+          ops:
+            - {type: RandomPhotometricDistort, p: 0.5}
+            - {type: RandomZoomOut, fill: 0}
+            - {type: RandomIoUCrop, p: 0.8}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: RandomHorizontalFlip}
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: ConvertBox, out_fmt: 'cxcywh', normalize: True}
+            - {type: RandomLoadText, num_neg_samples: [1, 12], max_num_samples: 48, padding_to_max: True}
+
+      xView_Train:
+        type: ITCOVAD_Detection
+        img_folder: datasets/xView/train/images
+        ann_file:   datasets/xView/train/labelXML
+        class_json_path: class_text_dict/eval_detail_v1.5/xView_Train.json
+        coco_ann_json_path: datasets/annotations/xView_Train.json
+        val_dataset_flag: False
+        transforms:
+          type: Compose
+          ops:
+            - {type: RandomPhotometricDistort, p: 0.5}
+            - {type: RandomZoomOut, fill: 0}
+            - {type: RandomIoUCrop, p: 0.8}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: RandomHorizontalFlip}
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: SanitizeBoundingBox, min_size: 1}
+            - {type: ConvertBox, out_fmt: 'cxcywh', normalize: True}
+            - {type: RandomLoadText, num_neg_samples: [1, 48], max_num_samples: 48, padding_to_max: True}
+
+  shuffle: True
+  batch_size: 2          # per GPU (4 GPUs x 2 = total batch 8)
+  num_workers: 8
+  pin_memory: True
+  drop_last: True
+  collate_fn: default_collate_fn
+
+val_dataloader:
+  type: DataLoader
+  dataset:
+    type: ConcatDataset
+    datasets_list:
+      DIOR_GZSD:
+        type: ITCOVAD_Detection
+        img_folder: datasets/DIOR/val/images
+        ann_file:   datasets/DIOR/val/labelXML
+        class_json_path: class_text_dict/eval_detail_v1.5/DIOR_GZSD.json
+        coco_ann_json_path: datasets/annotations/DIOR_GZSD.json
+        val_dataset_flag: True
+        transforms:
+          type: Compose
+          ops:
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: LoadText}
+      DIOR_ZSD:
+        type: ITCOVAD_Detection
+        img_folder: datasets/DIOR/val/images
+        ann_file:   datasets/DIOR/val/labelXML
+        class_json_path: class_text_dict/eval_detail_v1.5/DIOR_ZSD.json
+        coco_ann_json_path: datasets/annotations/DIOR_ZSD.json
+        val_dataset_flag: True
+        transforms:
+          type: Compose
+          ops:
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: LoadText}
+      DOTA_GZSD:
+        type: ITCOVAD_Detection
+        img_folder: datasets/DOTA/val/images
+        ann_file:   datasets/DOTA/val/labelXML
+        class_json_path: class_text_dict/eval_detail_v1.5/DOTA_GZSD_v1.5.json
+        coco_ann_json_path: datasets/annotations/DOTA_GZSD_v1.5.json
+        val_dataset_flag: True
+        transforms:
+          type: Compose
+          ops:
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: LoadText}
+      DOTA_ZSD:
+        type: ITCOVAD_Detection
+        img_folder: datasets/DOTA/val/images
+        ann_file:   datasets/DOTA/val/labelXML
+        class_json_path: class_text_dict/eval_detail_v1.5/DOTA_ZSD_v1.5.json
+        coco_ann_json_path: datasets/annotations/DOTA_ZSD_v1.5.json
+        val_dataset_flag: True
+        transforms:
+          type: Compose
+          ops:
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: LoadText}
+      xView_GZSD:
+        type: ITCOVAD_Detection
+        img_folder: datasets/xView/val/images
+        ann_file:   datasets/xView/val/labelXML
+        class_json_path: class_text_dict/eval_detail_v1.5/xView_GZSD.json
+        coco_ann_json_path: datasets/annotations/xView_GZSD.json
+        val_dataset_flag: True
+        transforms:
+          type: Compose
+          ops:
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: LoadText}
+      xView_ZSD:
+        type: ITCOVAD_Detection
+        img_folder: datasets/xView/val/images
+        ann_file:   datasets/xView/val/labelXML
+        class_json_path: class_text_dict/eval_detail_v1.5/xView_ZSD.json
+        coco_ann_json_path: datasets/annotations/xView_ZSD.json
+        val_dataset_flag: True
+        transforms:
+          type: Compose
+          ops:
+            - {type: Resize, size: [800, 800]}
+            - {type: ToImageTensor}
+            - {type: ConvertDtype}
+            - {type: LoadText}
+  shuffle: False
+  batch_size: 4
+  num_workers: 4
+  drop_last: False
+  pin_memory: True
+  novel_classNum_list: [4, -1, 4, -1, 12, -1]
+  collate_fn: default_collate_fn

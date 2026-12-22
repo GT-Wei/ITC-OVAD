@@ -36,46 +36,51 @@ class ITCOVAD_Detection(torch.utils.data.Dataset):
     __inject__ = ['transforms']
     
     def __init__(self, img_folder, ann_file, transforms, class_json_path, coco_ann_json_path, val_dataset_flag=False):
+        """
+        Args:
+            img_folder: image directory.
+            ann_file: VOC-style XML directory (kept for reference; samples and boxes are
+                read from ``coco_ann_json_path``).
+            class_json_path: class vocabulary, JSON list ``[["cls1"], ["cls2"], ...]``
+                (``[""]`` entries are placeholders for classes of other datasets).
+            coco_ann_json_path: COCO-format annotation file (``datasets/annotations/*.json``).
+            val_dataset_flag: True for validation (no cap on the number of GT per image).
+        """
         if not os.path.exists(class_json_path):
-            raise FileNotFoundError(f" {class_json_path} ")
+            raise FileNotFoundError(f"class json not found: {class_json_path}")
+        if not os.path.exists(coco_ann_json_path):
+            raise FileNotFoundError(
+                f"COCO annotation file not found: {coco_ann_json_path}. "
+                f"Download the annotations with: "
+                f"hf download Guoting/ITC-OVAD-eval --repo-type dataset --local-dir datasets")
 
         with open(class_json_path, 'r', encoding='utf-8') as file:
             data = json.load(file)
         self.CLASSES = [item for item in data]
-        print(self.CLASSES)
-        self.image_dir = img_folder
+        if isinstance(img_folder, (list, tuple)):
+            self.image_dirs = list(img_folder)
+        else:
+            # Auto-discover sibling shard folders (e.g. images_part2) used when a split
+            # exceeds Hugging Face's 10,000-files-per-directory repository limit.
+            base = img_folder.rstrip('/\\')
+            parent = os.path.dirname(base)
+            prefix = os.path.basename(base) + '_part'
+            shards = sorted(
+                os.path.join(parent, d) for d in os.listdir(parent)
+                if d.startswith(prefix) and os.path.isdir(os.path.join(parent, d))
+            ) if os.path.isdir(parent) else []
+            self.image_dirs = [img_folder] + shards
+        self.image_dir = self.image_dirs[0]
         self.annotation_dir = ann_file
         self._transforms = transforms
-        
+
         self.val_dataset_flag = val_dataset_flag
-        
-        self.img_extensions = ['.jpg', '.png', '.tif']  # 
 
-        #  XML 
-        self.image_annotation_pairs = self._load_image_annotation_pairs()
+        self.img_extensions = ['.jpg', '.png', '.tif']
 
-        # xml
-        self.image_annotation_pairs = [
-            pair for pair in self.image_annotation_pairs if os.path.exists(pair[1])
-        ]
-
-        if len(self.image_annotation_pairs) != len(self.image_annotation_pairs):
-            assert ValueError("Image annotations do not correspond one to one")
-        
         self.prepare = Pre_Coco_Data()
-        
-        # cocojson
-        if os.path.exists(coco_ann_json_path):
-            self.coco = COCO(coco_ann_json_path)
-        else:
-            print('None')
-            # VOC->COCO200
-            # self.coco = self.convert_to_coco_api(max_instances_per_image=300)
-            # if not os.path.exists(os.path.dirname(coco_ann_json_path)):
-            #     os.makedirs(os.path.dirname(coco_ann_json_path), exist_ok=True)
-            # with open(coco_ann_json_path, "w", encoding="utf-8") as f:
-            #     json.dump(self.coco.dataset, f, ensure_ascii=False, indent=4)
-        # self.coco = self.convert_to_coco_api()
+
+        self.coco = COCO(coco_ann_json_path)
         self.ids = list(sorted(self.coco.imgs.keys()))
 
     def _load_image_annotation_pairs(self):
@@ -108,7 +113,11 @@ class ITCOVAD_Detection(torch.utils.data.Dataset):
 
     def _load_image(self, id: int) -> Image.Image:
         path = self.coco.loadImgs(id)[0]["file_name"]
-        return Image.open(os.path.join(self.image_dir, path)).convert("RGB")
+        for d in self.image_dirs:
+            full_path = os.path.join(d, path)
+            if os.path.exists(full_path):
+                return Image.open(full_path).convert("RGB")
+        raise FileNotFoundError(f"Image '{path}' not found in {self.image_dirs}")
 
     def _load_target(self, id: int):
         return self.coco.loadAnns(self.coco.getAnnIds(id))
